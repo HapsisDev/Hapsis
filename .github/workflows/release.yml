@@ -4,14 +4,18 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
 
 jobs:
-  publish:
+  plan:
     runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      targets: ${{ steps.release.outputs.targets }}
+      default_target: ${{ steps.release.outputs.default_target }}
     steps:
       - name: Check out release tag
         uses: actions/checkout@v6
@@ -19,8 +23,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Verify release version
-        id: version
+      - name: Verify tag and read Minecraft targets
+        id: release
         shell: bash
         run: |
           version=$(sed -n 's/^version=//p' gradle.properties)
@@ -32,36 +36,107 @@ jobs:
             printf 'The release tag must point to a commit on main.\n' >&2
             exit 1
           fi
-          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+          catalog=gradle/minecraft-targets.json
+          targets=$(jq -ce '.targets | keys | select(length > 0)' "$catalog")
+          default_target=$(jq -er '.default as $default | select(.targets[$default] != null) | $default' "$catalog")
+          printf 'version=%s\ntargets=%s\ndefault_target=%s\n' "$version" "$targets" "$default_target" >> "$GITHUB_OUTPUT"
 
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v6
+
+  build:
+    name: Build Minecraft ${{ matrix.target }}
+    needs: plan
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        target: ${{ fromJSON(needs.plan.outputs.targets) }}
+    steps:
+      - name: Check out release tag
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Set up Java 25
         uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: microsoft
       - name: Build release artifacts
-        run: bash gradlew releaseArtifacts testmodClasses
+        env:
+          TARGET: ${{ matrix.target }}
+        run: bash gradlew "-PmcTarget=$TARGET" releaseArtifacts testmodClasses
+
+      - name: Stage target files
+        shell: bash
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          TARGET: ${{ matrix.target }}
+          DEFAULT_TARGET: ${{ needs.plan.outputs.default_target }}
+        run: |
+          build_dir="out/minecraft/$TARGET"
+          if [[ "$TARGET" == "$DEFAULT_TARGET" ]]; then
+            build_dir=build
+          fi
+
+          name="hapsis-$VERSION-mc$TARGET"
+          mkdir artifacts
+          install -m 644 "$build_dir/libs/$name.jar" "$build_dir/distributions/$name-maven.zip" artifacts/
+          if [[ "$TARGET" == "$DEFAULT_TARGET" ]]; then
+            install -m 644 "$build_dir/distributions/hapsis-$VERSION-open-source.zip" artifacts/
+          fi
+
+      - name: Upload target files
+        uses: actions/upload-artifact@v7
+        with:
+          name: hapsis-mc${{ matrix.target }}
+          path: artifacts/
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    needs: [plan, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download all target files
+        uses: actions/download-artifact@v8
+        with:
+          pattern: hapsis-mc*
+          path: artifacts
+          merge-multiple: true
+
+      - name: Assemble release files
+        shell: bash
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          TARGETS: ${{ needs.plan.outputs.targets }}
+        run: |
+          maven_repo=$(mktemp -d)
+          mkdir release
+          mapfile -t targets < <(jq -r '.[]' <<< "$TARGETS")
+
+          for target in "${targets[@]}"; do
+            name="hapsis-$VERSION-mc$target"
+            install -m 644 "artifacts/$name.jar" release/
+            unzip -qn "artifacts/$name-maven.zip" -d "$maven_repo"
+            gav="grnk/hapsis/hapsis/$VERSION+mc$target/hapsis-$VERSION+mc$target"
+            for suffix in .jar -sources.jar -javadoc.jar .pom; do
+              test -s "$maven_repo/$gav$suffix"
+            done
+          done
+
+          install -m 644 "artifacts/hapsis-$VERSION-open-source.zip" release/
+          maven_archive="$PWD/release/hapsis-$VERSION-maven.zip"
+          (cd "$maven_repo" && zip -qr "$maven_archive" grnk)
 
       - name: Publish GitHub release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: |
-          assets=(
-            "build/libs/hapsis-$VERSION.jar"
-            "build/libs/hapsis-$VERSION-sources.jar"
-            "build/libs/hapsis-$VERSION-javadoc.jar"
-            "build/distributions/hapsis-$VERSION-maven.zip"
-            "build/distributions/hapsis-$VERSION-open-source.zip"
-          )
-          for asset in "${assets[@]}"; do
-            test -s "$asset"
-          done
-
           if draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2>/dev/null); then
             if [[ "$draft" == false ]]; then
               printf 'Release %s is already published.\n' "$GITHUB_REF_NAME"
@@ -71,5 +146,5 @@ jobs:
             gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes --title "Hapsis $VERSION"
           fi
 
-          gh release upload "$GITHUB_REF_NAME" --clobber "${assets[@]}"
+          gh release upload "$GITHUB_REF_NAME" --clobber release/*
           gh release edit "$GITHUB_REF_NAME" --draft=false

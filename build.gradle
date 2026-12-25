@@ -14,7 +14,8 @@ if (target == null) {
 }
 
 def defaultTarget = minecraftTarget == targetCatalog.default
-def artifactVersion = defaultTarget ? project.version.toString() : "${project.version}+mc${minecraftTarget}"
+def publicationVersion = "${project.version}+mc${minecraftTarget}"
+def targetArchiveVersion = "${project.version}-mc${minecraftTarget}"
 if (!defaultTarget) {
     layout.buildDirectory.set(layout.projectDirectory.dir("out/minecraft/${minecraftTarget}"))
 }
@@ -74,7 +75,7 @@ java {
 }
 
 tasks.withType(Jar).configureEach {
-    archiveVersion.set(artifactVersion)
+    archiveVersion.set(targetArchiveVersion)
 }
 
 tasks.named("jar", Jar) {
@@ -97,7 +98,7 @@ publishing {
     publications {
         create("mavenJava", MavenPublication) {
             from components.java
-            version = artifactVersion
+            version = publicationVersion
 
             pom {
                 name = "Hapsis"
@@ -120,8 +121,8 @@ publishing {
     }
 }
 
-def releaseName = "${project.name}-${artifactVersion}"
-def artifactPath = "${project.group.toString().replace('.', '/')}/${project.name}/${artifactVersion}"
+def releaseName = "${project.name}-${project.version}"
+def artifactPath = "${project.group.toString().replace('.', '/')}/${project.name}/${publicationVersion}"
 
 def publicSources = copySpec {
     from(layout.projectDirectory) {
@@ -158,7 +159,7 @@ tasks.register("mavenArchive", Zip) {
     group = "distribution"
     description = "Packages the current Hapsis version as a file-based Maven repository."
     dependsOn "publishMavenJavaPublicationToReleaseRepository"
-    archiveFileName = "${releaseName}-maven.zip"
+    archiveFileName = "${project.name}-${targetArchiveVersion}-maven.zip"
     destinationDirectory = layout.buildDirectory.dir("distributions")
     from(layout.buildDirectory.dir("maven")) {
         include "${artifactPath}/**"

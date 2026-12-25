@@ -6,11 +6,11 @@ Hapsis is a Fabric library for interactive parts on Minecraft blocks. Mods can a
 
 Hapsis 1.1.0 can be built for Minecraft 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4, and 26.4.1. Use Java 25, Fabric Loader 0.20.1 or newer, and the Fabric API version listed for your game in the [target catalog](gradle/minecraft-targets.json).
 
-Put the Hapsis JAR for your Minecraft version and Fabric API in the Fabric `mods` directory. The default Minecraft 26.1 build is `hapsis-1.1.0.jar`. Other builds include the game version in the filename, such as `hapsis-1.1.0+mc26.4.1.jar`. Install the matching build on both the server and client for multiplayer.
+Put the Hapsis JAR for your Minecraft version and Fabric API in the Fabric `mods` directory. Choose a file with the matching Minecraft version in its name, such as `hapsis-1.1.0-mc26.1.jar` or `hapsis-1.1.0-mc26.4.1.jar`. Install the matching build on both the server and client for multiplayer.
 
 ## Use in a mod
 
-For a Maven dependency, extract the Maven ZIP for your Minecraft version into `hapsis-maven` in your Fabric Loom project. For Minecraft 26.1, use `hapsis-1.1.0-maven.zip`:
+For a Maven dependency, extract the release's `hapsis-1.1.0-maven.zip` into `hapsis-maven` in your Fabric Loom project. The archive includes every supported Minecraft variant and its sources and Javadoc. For Minecraft 26.1, use:
 
 ```groovy
 repositories {
@@ -23,11 +23,11 @@ repositories {
 }
 
 dependencies {
-    implementation "grnk.hapsis:hapsis:1.1.0"
+    implementation "grnk.hapsis:hapsis:1.1.0+mc26.1"
 }
 ```
 
-For other targets, use the Minecraft version suffix in the Maven version, for example `grnk.hapsis:hapsis:1.1.0+mc26.4.1`. For a local JAR, put the matching file in `libs` and declare it with `implementation files("libs/hapsis-1.1.0.jar")`, adjusting the filename for your target. Put `"hapsis": ">=1.1.0"` inside your mod's `fabric.mod.json` `depends` object.
+For other targets, use the corresponding Minecraft version suffix, for example `grnk.hapsis:hapsis:1.1.0+mc26.4.1`. For a local JAR, put the matching file in `libs` and declare it with `implementation files("libs/hapsis-1.1.0-mc26.1.jar")`, adjusting the filename for your target. Put `"hapsis": ">=1.1.0"` inside your mod's `fabric.mod.json` `depends` object.
 
 Start with the [developer guide](docs/integration.md). It links to the guides for interactions, state, item slots, client rendering, and troubleshooting. Match the runtime version when attaching `-sources.jar` or `-javadoc.jar` for IDE help.
 
@@ -45,7 +45,7 @@ bash gradlew releaseArtifacts
 
 Use `gradlew.bat releaseArtifacts` on Windows. See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and verification guidance.
 
-To build for another Minecraft version in [the target catalog](gradle/minecraft-targets.json), run `bash gradlew -PmcTarget=26.1.2 releaseArtifacts`. Its artifacts are under `out/minecraft/26.1.2/`, with a Minecraft version suffix on the JAR names and Maven version.
+To build for another Minecraft version in [the target catalog](gradle/minecraft-targets.json), run `bash gradlew -PmcTarget=26.1.2 releaseArtifacts`. Its artifacts are under `out/minecraft/26.1.2/`. Each local Maven ZIP contains the selected variant.
 
 ## License
 
