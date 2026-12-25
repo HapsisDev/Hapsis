@@ -49,4 +49,4 @@ To build for another Minecraft version in [the target catalog](gradle/minecraft-
 
 ## License
 
-Hapsis uses [CC0 1.0 Universal](LICENSE).
+Hapsis uses the [MIT License](LICENSE).

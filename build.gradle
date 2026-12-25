@@ -76,13 +76,6 @@ java {
 
 tasks.withType(Jar).configureEach {
     archiveVersion.set(targetArchiveVersion)
-}
-
-tasks.named("jar", Jar) {
-    from "LICENSE"
-}
-
-tasks.named("sourcesJar", Jar) {
     from "LICENSE"
 }
 
@@ -105,8 +98,8 @@ publishing {
                 description = "A Fabric library for interactive block parts, synchronized state, and optional rendering."
                 licenses {
                     license {
-                        name = "CC0 1.0 Universal"
-                        url = "https://creativecommons.org/publicdomain/zero/1.0/"
+                        name = "MIT License"
+                        url = "https://opensource.org/license/mit"
                     }
                 }
             }

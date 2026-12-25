@@ -4,7 +4,7 @@
 	"version": "${version}",
 	"name": "Hapsis",
 	"description": "A Fabric library for interactive block parts, synchronized state, and optional rendering.",
-	"license": "CC0-1.0",
+	"license": "MIT",
 	"icon": "assets/hapsis/icon.png",
 	"environment": "*",
 	"entrypoints": {
