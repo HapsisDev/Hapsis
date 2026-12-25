@@ -91,7 +91,7 @@ def artifactPath = "${project.group.toString().replace('.', '/')}/${project.name
 
 def publicSources = copySpec {
     from(layout.projectDirectory) {
-        include ".gitattributes", ".gitignore", ".github/workflows/build.yml"
+        include ".gitattributes", ".gitignore", ".github/workflows/build.yml", ".github/workflows/release.yml"
         include "README.md", "CONTRIBUTING.md", "LICENSE", "docs/**"
         include "build.gradle", "settings.gradle", "gradle.properties", "gradlew", "gradlew.bat", "gradle/wrapper/**"
         include "src/main/**", "src/client/**"
