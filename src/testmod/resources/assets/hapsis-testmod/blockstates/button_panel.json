@@ -1,0 +1,5 @@
+{
+	"variants": {
+		"": { "model": "hapsis-testmod:block/button_panel" }
+	}
+}

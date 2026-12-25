@@ -1,0 +1,6 @@
+{
+  "key.category.hapsis.controls": "Hapsis",
+  "key.hapsis.toggle_debug_outlines": "Toggle Interaction Debug",
+  "message.hapsis.debug_outlines.enabled": "Hapsis debug on",
+  "message.hapsis.debug_outlines.disabled": "Hapsis debug off"
+}

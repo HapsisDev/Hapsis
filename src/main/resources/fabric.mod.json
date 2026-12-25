@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "hapsis",
+	"version": "${version}",
+	"name": "Hapsis",
+	"description": "A Fabric library for interactive block parts, synchronized state, and optional rendering.",
+	"license": "CC0-1.0",
+	"icon": "assets/hapsis/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"grnk.hapsis.Hapsis"
+		],
+		"client": [
+			"grnk.hapsis.client.HapsisClient"
+		]
+	},
+	"mixins": [
+		"hapsis.mixins.json",
+		{
+			"config": "hapsis.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.1",
+		"java": ">=25",
+		"fabric-api": ">=${fabricApiVersion}"
+	}
+}

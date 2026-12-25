@@ -1,0 +1,63 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "minecraft:block/orange_concrete",
+		"wheel": "minecraft:block/orange_concrete"
+	},
+	"elements": [
+		{
+			"from": [2.5, 12, 2.5],
+			"to": [13.5, 14, 4.5],
+			"faces": {
+				"down": { "texture": "#wheel" },
+				"up": { "texture": "#wheel" },
+				"north": { "texture": "#wheel" },
+				"south": { "texture": "#wheel" },
+				"west": { "texture": "#wheel" },
+				"east": { "texture": "#wheel" }
+			}
+		},
+		{
+			"from": [2.5, 12, 11.5],
+			"to": [13.5, 14, 13.5],
+			"faces": {
+				"down": { "texture": "#wheel" },
+				"up": { "texture": "#wheel" },
+				"north": { "texture": "#wheel" },
+				"south": { "texture": "#wheel" },
+				"west": { "texture": "#wheel" },
+				"east": { "texture": "#wheel" }
+			}
+		},
+		{
+			"from": [2.5, 12, 4.5],
+			"to": [4.5, 14, 11.5],
+			"faces": {
+				"down": { "texture": "#wheel" },
+				"up": { "texture": "#wheel" },
+				"west": { "texture": "#wheel" },
+				"east": { "texture": "#wheel" }
+			}
+		},
+		{
+			"from": [11.5, 12, 4.5],
+			"to": [13.5, 14, 11.5],
+			"faces": {
+				"down": { "texture": "#wheel" },
+				"up": { "texture": "#wheel" },
+				"west": { "texture": "#wheel" },
+				"east": { "texture": "#wheel" }
+			}
+		},
+		{
+			"from": [4.5, 12, 7],
+			"to": [11.5, 14, 9],
+			"faces": {
+				"down": { "texture": "#wheel" },
+				"up": { "texture": "#wheel" },
+				"north": { "texture": "#wheel" },
+				"south": { "texture": "#wheel" }
+			}
+		}
+	]
+}

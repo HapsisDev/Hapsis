@@ -1,0 +1,34 @@
+sourceSets {
+    testmod {
+        compileClasspath += main.compileClasspath + client.compileClasspath
+        runtimeClasspath += main.runtimeClasspath + client.runtimeClasspath
+    }
+}
+
+loom {
+    mods {
+        "hapsis-testmod" {
+            sourceSet sourceSets.testmod
+        }
+    }
+
+    runs {
+        testmodClient {
+            client()
+            displayName = "Hapsis Test Mod Client"
+            sourceSet = sourceSets.testmod.name
+        }
+        testmodObserver {
+            client()
+            displayName = "Hapsis Test Mod Observer"
+            sourceSet = sourceSets.testmod.name
+            runDirectory = file("run/observer")
+            programArguments.addAll("--username", "HapsisObserver")
+        }
+    }
+}
+
+dependencies {
+    testmodImplementation sourceSets.main.output
+    testmodImplementation sourceSets.client.output
+}

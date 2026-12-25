@@ -1,0 +1,9 @@
+{
+	"model": {
+		"type": "minecraft:composite",
+		"models": [
+			{ "type": "minecraft:model", "model": "hapsis-testmod:block/test_valve" },
+			{ "type": "minecraft:model", "model": "hapsis-testmod:block/test_valve_wheel" }
+		]
+	}
+}

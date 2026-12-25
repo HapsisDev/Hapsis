@@ -1,0 +1,14 @@
+#
+# https://help.github.com/articles/dealing-with-line-endings/
+#
+# Linux start script should use lf
+/gradlew        text eol=lf
+
+# These are Windows script files and should use crlf
+*.bat           text eol=crlf
+
+/AGENTS.md export-ignore
+/PROJECT_CONTEXT.md export-ignore
+/PRIVATE_RELEASE.md export-ignore
+/gradle/testmod.gradle export-ignore
+/src/testmod export-ignore

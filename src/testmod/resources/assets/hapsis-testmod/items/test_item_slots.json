@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "hapsis-testmod:block/test_item_slots"
+  }
+}

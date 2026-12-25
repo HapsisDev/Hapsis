@@ -1,0 +1,45 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/polished_deepslate",
+    "base": "minecraft:block/polished_deepslate",
+    "icon_slot": "minecraft:block/iron_block",
+    "model_slot": "minecraft:block/copper_block"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 4, 16],
+      "faces": {
+        "down": { "texture": "#base", "cullface": "down" },
+        "up": { "texture": "#base" },
+        "north": { "texture": "#base", "cullface": "north" },
+        "south": { "texture": "#base", "cullface": "south" },
+        "west": { "texture": "#base", "cullface": "west" },
+        "east": { "texture": "#base", "cullface": "east" }
+      }
+    },
+    {
+      "from": [1, 4, 4],
+      "to": [7, 5, 12],
+      "faces": {
+        "up": { "texture": "#icon_slot" },
+        "north": { "texture": "#icon_slot" },
+        "south": { "texture": "#icon_slot" },
+        "west": { "texture": "#icon_slot" },
+        "east": { "texture": "#icon_slot" }
+      }
+    },
+    {
+      "from": [9, 4, 4],
+      "to": [15, 5, 12],
+      "faces": {
+        "up": { "texture": "#model_slot" },
+        "north": { "texture": "#model_slot" },
+        "south": { "texture": "#model_slot" },
+        "west": { "texture": "#model_slot" },
+        "east": { "texture": "#model_slot" }
+      }
+    }
+  ]
+}

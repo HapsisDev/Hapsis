@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "hapsis-testmod:block/button_panel"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "hapsis-testmod:block/button_panel_left"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "hapsis-testmod:block/button_panel_right"
+      }
+    ]
+  }
+}

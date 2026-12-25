@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "hapsis-testmod:block/test_lever"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "hapsis-testmod:block/test_lever_arm"
+      }
+    ]
+  }
+}

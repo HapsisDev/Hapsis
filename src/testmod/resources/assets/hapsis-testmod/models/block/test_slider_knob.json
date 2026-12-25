@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/lime_concrete",
+    "knob": "minecraft:block/lime_concrete"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        5,
+        5
+      ],
+      "to": [
+        5,
+        9,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#knob"
+        },
+        "up": {
+          "texture": "#knob"
+        },
+        "north": {
+          "texture": "#knob"
+        },
+        "south": {
+          "texture": "#knob"
+        },
+        "west": {
+          "texture": "#knob"
+        },
+        "east": {
+          "texture": "#knob"
+        }
+      }
+    }
+  ]
+}

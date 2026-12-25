@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "hapsis-testmod",
+	"version": "${version}",
+	"name": "Hapsis Test Mod",
+	"description": "Development-only test mod for Hapsis.",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"grnk.hapsis.testmod.HapsisTestmod"
+		],
+		"client": [
+			"grnk.hapsis.testmod.client.HapsisTestmodClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.1",
+		"java": ">=25",
+		"hapsis": "*",
+		"fabric-api": "*"
+	}
+}

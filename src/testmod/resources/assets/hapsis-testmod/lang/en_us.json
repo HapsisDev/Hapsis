@@ -1,0 +1,9 @@
+{
+	"itemGroup.hapsis-testmod.test_blocks": "Hapsis Tests",
+	"block.hapsis-testmod.button_panel": "Test Button Panel",
+	"block.hapsis-testmod.test_toggle": "Test Toggle",
+	"block.hapsis-testmod.test_slider": "Test Slider",
+	"block.hapsis-testmod.test_lever": "Test Lever",
+	"block.hapsis-testmod.test_valve": "Test Valve",
+	"block.hapsis-testmod.test_item_slots": "Test Item Slots"
+}

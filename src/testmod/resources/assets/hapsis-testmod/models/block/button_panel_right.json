@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/red_concrete",
+    "right": "minecraft:block/red_concrete"
+  },
+  "elements": [
+    {
+      "from": [
+        9,
+        12,
+        5
+      ],
+      "to": [
+        14,
+        14,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#right"
+        },
+        "north": {
+          "texture": "#right"
+        },
+        "south": {
+          "texture": "#right"
+        },
+        "west": {
+          "texture": "#right"
+        },
+        "east": {
+          "texture": "#right"
+        }
+      }
+    }
+  ]
+}

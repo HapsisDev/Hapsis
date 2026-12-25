@@ -1,0 +1,135 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        "hapsis" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+if (file("gradle/testmod.gradle").isFile()) {
+    apply from: "gradle/testmod.gradle"
+}
+
+tasks.withType(ProcessResources).configureEach {
+    def metadata = [version: project.version, fabricApiVersion: project.fabric_api_version]
+    inputs.properties metadata
+
+    filesMatching("fabric.mod.json") {
+        expand metadata
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.named("jar", Jar) {
+    from "LICENSE"
+}
+
+tasks.named("sourcesJar", Jar) {
+    from "LICENSE"
+}
+
+tasks.named("javadoc", Javadoc) {
+    source sourceSets.client.allJava
+    classpath += sourceSets.client.compileClasspath
+    include "grnk/hapsis/api/**", "grnk/hapsis/client/api/**"
+    options.encoding = "UTF-8"
+    options.addBooleanOption("Xdoclint:all,-missing", true)
+}
+
+publishing {
+    publications {
+        create("mavenJava", MavenPublication) {
+            from components.java
+
+            pom {
+                name = "Hapsis"
+                description = "A Fabric library for interactive block parts, synchronized state, and optional rendering."
+                licenses {
+                    license {
+                        name = "CC0 1.0 Universal"
+                        url = "https://creativecommons.org/publicdomain/zero/1.0/"
+                    }
+                }
+            }
+        }
+    }
+
+    repositories {
+        maven {
+            name = "Release"
+            url = layout.buildDirectory.dir("maven")
+        }
+    }
+}
+
+def releaseName = "${project.name}-${project.version}"
+def artifactPath = "${project.group.toString().replace('.', '/')}/${project.name}/${project.version}"
+
+def publicSources = copySpec {
+    from(layout.projectDirectory) {
+        include ".gitattributes", ".gitignore", ".github/workflows/build.yml"
+        include "README.md", "CONTRIBUTING.md", "LICENSE", "docs/**"
+        include "build.gradle", "settings.gradle", "gradle.properties", "gradlew", "gradlew.bat", "gradle/wrapper/**"
+        include "src/main/**", "src/client/**"
+    }
+}
+
+tasks.register("openSourceArchive", Zip) {
+    group = "distribution"
+    description = "Packages the public source tree without repository history or local development files."
+    archiveFileName = "${releaseName}-open-source.zip"
+    destinationDirectory = layout.buildDirectory.dir("distributions")
+    with publicSources
+}
+
+tasks.register("publicRepoArchive", Zip) {
+    group = "distribution"
+    description = "Packages a clean public Git repository seed with the development test mod."
+    archiveFileName = "${releaseName}-public-repo.zip"
+    destinationDirectory = layout.buildDirectory.dir("distributions")
+    with publicSources
+    from(layout.projectDirectory) {
+        include "gradle/testmod.gradle", "src/testmod/**"
+    }
+}
+
+tasks.register("mavenArchive", Zip) {
+    group = "distribution"
+    description = "Packages the current Hapsis version as a file-based Maven repository."
+    dependsOn "publishMavenJavaPublicationToReleaseRepository"
+    archiveFileName = "${releaseName}-maven.zip"
+    destinationDirectory = layout.buildDirectory.dir("distributions")
+    from(layout.buildDirectory.dir("maven")) {
+        include "${artifactPath}/**"
+    }
+}
+
+tasks.register("releaseArtifacts") {
+    group = "distribution"
+    description = "Builds the library, sources, Javadoc, Maven archive, and public source archive."
+    dependsOn "build", "mavenArchive", "openSourceArchive"
+}

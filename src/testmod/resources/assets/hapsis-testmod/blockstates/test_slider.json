@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "hapsis-testmod:block/test_slider"
+    }
+  }
+}
