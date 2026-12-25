@@ -1,9 +1,10 @@
 package grnk.hapsis.client.render.debug;
 
 import grnk.hapsis.api.state.InteractionStates;
+import grnk.hapsis.client.compat.ClientUi;
 import grnk.hapsis.client.picking.InteractionPicker;
+import grnk.hapsis.client.render.ClientRenderEvents;
 import grnk.hapsis.client.render.InteractionHighlightRenderer;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,13 +25,13 @@ public final class InteractionDebugHud {
     private InteractionDebugHud() {}
 
     public static void register() {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("hapsis", "interaction_debug"),
-                (graphics, tickCounter) -> draw(graphics));
+        ClientRenderEvents.registerHud(Identifier.fromNamespaceAndPath("hapsis", "interaction_debug"),
+                InteractionDebugHud::draw);
     }
 
     private static void draw(GuiGraphicsExtractor graphics) {
         var client = Minecraft.getInstance();
-        if (!InteractionHighlightRenderer.isDebugEnabled() || client.options.hideGui
+        if (!InteractionHighlightRenderer.isDebugEnabled() || ClientUi.isHudHidden(client)
                 || client.level == null || client.player == null) {
             return;
         }

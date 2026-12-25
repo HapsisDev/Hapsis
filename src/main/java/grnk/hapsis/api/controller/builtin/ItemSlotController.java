@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -72,7 +73,7 @@ public final class ItemSlotController implements IInteractionController {
         var stored = state.getItemStack(STACK_KEY);
         if (!stored.isEmpty()) {
             state.remove(STACK_KEY);
-            var center = pos.getCenter();
+            var center = Vec3.atCenterOf(pos);
             Containers.dropItemStack(level, center.x, center.y, center.z, stored);
         }
     }

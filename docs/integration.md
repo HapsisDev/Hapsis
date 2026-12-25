@@ -14,14 +14,14 @@ Hapsis connects block-local hit shapes to controllers and state. Minecraft first
 
 ## Add Hapsis to a Fabric project
 
-Start with a Fabric Loom mod for Minecraft 26.1 and JDK 25. The [README](../README.md#use-in-a-mod) shows the Maven repository and local JAR alternatives. The Maven archive contains a repository directory structure. Extract it and point Gradle at the directory containing `grnk/`. Keep the normal Minecraft, Fabric Loader, and Fabric API dependencies in your project.
+Start with a Fabric Loom mod and JDK 25. Choose the Hapsis build for your Minecraft version from the [target catalog](../gradle/minecraft-targets.json). The [README](../README.md#use-in-a-mod) shows the Maven repository and local JAR alternatives. Extract the Maven archive and point Gradle at the directory containing `grnk/`. Keep the normal Minecraft, Fabric Loader, and Fabric API dependencies in your project.
 
 When using a separate Hapsis mod JAR at runtime, declare it under your mod's `depends` in `fabric.mod.json`. Install the same Hapsis version on the client and server when using its interactions in multiplayer.
 
 ```json
 {
   "depends": {
-    "hapsis": ">=1.0.0"
+    "hapsis": ">=1.1.0"
   }
 }
 ```

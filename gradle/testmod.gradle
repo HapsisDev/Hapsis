@@ -1,5 +1,6 @@
 sourceSets {
     testmod {
+        java.srcDir(testmodSourcesDirectory)
         compileClasspath += main.compileClasspath + client.compileClasspath
         runtimeClasspath += main.runtimeClasspath + client.runtimeClasspath
     }
@@ -17,12 +18,13 @@ loom {
             client()
             displayName = "Hapsis Test Mod Client"
             sourceSet = sourceSets.testmod.name
+            runDirectory = file(testmodRunDirectory)
         }
         testmodObserver {
             client()
             displayName = "Hapsis Test Mod Observer"
             sourceSet = sourceSets.testmod.name
-            runDirectory = file("run/observer")
+            runDirectory = file("${testmodRunDirectory}/observer")
             programArguments.addAll("--username", "HapsisObserver")
         }
     }

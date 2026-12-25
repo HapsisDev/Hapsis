@@ -16,7 +16,6 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.SimpleUnbakedExtraModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import org.joml.Matrix4f;
 
 import java.util.List;
@@ -40,15 +39,15 @@ public final class TestBlockRenderers {
         var lever = part("test_lever_arm", TestLever.PART, TestLever.ROTATION::apply);
         var valve = part("test_valve_wheel", TestValve.PART, TestValve.ROTATION::apply);
 
-        BlockEntityRenderers.register(TestBlocks.BUTTON_PANEL.entityType(),
+        TestRendererRegistry.register(TestBlocks.BUTTON_PANEL.entityType(),
                 context -> new InteractionPartRenderer<>(List.of(leftButton, rightButton)));
-        BlockEntityRenderers.register(TestBlocks.TOGGLE.entityType(),
+        TestRendererRegistry.register(TestBlocks.TOGGLE.entityType(),
                 context -> new InteractionPartRenderer<>(List.of(toggle)));
-        BlockEntityRenderers.register(TestBlocks.SLIDER.entityType(),
+        TestRendererRegistry.register(TestBlocks.SLIDER.entityType(),
                 context -> new InteractionPartRenderer<>(List.of(slider)));
-        BlockEntityRenderers.register(TestBlocks.LEVER.entityType(),
+        TestRendererRegistry.register(TestBlocks.LEVER.entityType(),
                 context -> new InteractionPartRenderer<>(List.of(lever)));
-        BlockEntityRenderers.register(TestBlocks.VALVE.entityType(),
+        TestRendererRegistry.register(TestBlocks.VALVE.entityType(),
                 context -> new InteractionPartRenderer<>(List.of(valve)));
     }
 

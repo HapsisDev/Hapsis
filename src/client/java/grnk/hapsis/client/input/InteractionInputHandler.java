@@ -2,6 +2,7 @@ package grnk.hapsis.client.input;
 
 import grnk.hapsis.api.interaction.InteractionContext;
 import grnk.hapsis.api.interaction.InteractionInput;
+import grnk.hapsis.client.compat.ClientUi;
 import grnk.hapsis.client.interaction.InteractionManager;
 import net.minecraft.client.Minecraft;
 
@@ -43,8 +44,8 @@ public final class InteractionInputHandler {
     ) {
         if (client.player == null
                 || client.level == null
-                || client.screen != null
-                || client.getOverlay() != null
+                || ClientUi.hasScreen(client)
+                || ClientUi.hasOverlay(client)
                 || !client.isWindowActive()
                 || !client.mouseHandler.isMouseGrabbed()
                 || !client.options.keyUse.isDown()) {

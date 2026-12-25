@@ -15,11 +15,10 @@ import grnk.hapsis.client.picking.InteractionPicker;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -49,7 +48,7 @@ public final class InteractionHighlightRenderer {
 
     public static void register() {
         LevelRenderEvents.AFTER_BLOCK_OUTLINE_EXTRACTION.register(InteractionHighlightRenderer::extract);
-        LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> draw(context));
+        ClientRenderEvents.registerHighlights(InteractionHighlightRenderer::draw, state -> !overlay(state).hideVanilla());
     }
 
     private static void extract(LevelExtractionContext context, HitResult result) {
@@ -94,16 +93,17 @@ public final class InteractionHighlightRenderer {
         renderState.setData(OVERLAY, new Overlay(pos, List.copyOf(shapes), hideVanilla));
     }
 
-    private static boolean draw(LevelRenderContext context) {
-        var renderState = (FabricRenderState) context.levelState();
-        var overlay = renderState.getDataOrDefault(OVERLAY, EMPTY);
+    private static Overlay overlay(LevelRenderState state) {
+        return ((FabricRenderState) state).getDataOrDefault(OVERLAY, EMPTY);
+    }
+
+    private static void draw(LevelRenderState state, PoseStack poses, HighlightDraw drawing) {
+        var overlay = overlay(state);
         if (overlay.shapes().isEmpty()) {
-            return !overlay.hideVanilla();
+            return;
         }
 
-        Vec3 eye = context.levelState().cameraRenderState.pos.subtract(Vec3.atLowerCornerOf(overlay.pos()));
-        var poses = context.poseStack();
-        var buffers = context.bufferSource();
+        Vec3 eye = state.cameraRenderState.pos.subtract(Vec3.atLowerCornerOf(overlay.pos()));
         poses.pushPose();
         poses.translate(-eye.x, -eye.y, -eye.z);
 
@@ -111,11 +111,11 @@ public final class InteractionHighlightRenderer {
             if (shape.style().hasFill()) {
                 poses.pushPose();
                 poses.mulPose(shape.transform());
-                fill(buffers.getBuffer(RenderTypes.debugQuads()), poses.last(), shape, eye);
+                drawing.fill(poses, (pose, buffer) -> fill(buffer, pose, shape, eye));
                 poses.popPose();
             }
         }
-        buffers.endBatch(RenderTypes.debugQuads());
+        drawing.finishFills();
 
         for (var shape : overlay.shapes()) {
             var style = shape.style();
@@ -123,15 +123,12 @@ public final class InteractionHighlightRenderer {
                 var type = (style.outlineColor() >>> 24) == 255 ? RenderTypes.lines() : RenderTypes.linesTranslucent();
                 poses.pushPose();
                 poses.mulPose(shape.transform());
-                ShapeRenderer.renderShape(poses, buffers.getBuffer(type), shape.geometry(),
-                        0, 0, 0, style.outlineColor(), style.outlineWidth());
+                drawing.outline(poses, type, shape.geometry(), style);
                 poses.popPose();
             }
         }
         poses.popPose();
-        buffers.endBatch(RenderTypes.lines());
-        buffers.endBatch(RenderTypes.linesTranslucent());
-        return !overlay.hideVanilla();
+        drawing.finishOutlines();
     }
 
     private static void collectShapes(
@@ -216,6 +213,11 @@ public final class InteractionHighlightRenderer {
 
     public static boolean isDebugEnabled() {
         return debugEnabled;
+    }
+
+    @FunctionalInterface
+    interface Draw {
+        void draw(LevelRenderState state, PoseStack poses, HighlightDraw drawing);
     }
 
     private record StyledShape(VoxelShape geometry, Matrix4fc transform, InteractionHighlight style) {}

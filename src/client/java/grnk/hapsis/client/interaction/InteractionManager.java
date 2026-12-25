@@ -2,6 +2,7 @@ package grnk.hapsis.client.interaction;
 
 import grnk.hapsis.api.interaction.InteractionContext;
 import grnk.hapsis.api.interaction.InteractionInput;
+import grnk.hapsis.client.compat.ClientUi;
 import grnk.hapsis.client.input.InteractionInputHandler;
 import grnk.hapsis.client.picking.InteractionPicker;
 import grnk.hapsis.internal.network.payload.InteractionPayload;
@@ -34,7 +35,7 @@ public final class InteractionManager {
 
         if (client.player == null
                 || client.level == null
-                || client.screen != null
+                || ClientUi.hasScreen(client)
                 || !client.isWindowActive()) {
             cancel();
             return;
@@ -75,7 +76,7 @@ public final class InteractionManager {
 
         if (client.player == null
                 || client.level == null
-                || client.screen != null
+                || ClientUi.hasScreen(client)
                 || client.player.isSpectator()) {
             return false;
         }

@@ -1,6 +1,7 @@
 package grnk.hapsis.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import grnk.hapsis.client.compat.ClientUi;
 import grnk.hapsis.client.interaction.InteractionManager;
 import grnk.hapsis.client.network.HapsisClientNetworking;
 import grnk.hapsis.client.picking.InteractionPicker;
@@ -25,9 +26,9 @@ public class HapsisClient implements ClientModInitializer {
 				boolean enabled = !InteractionHighlightRenderer.isDebugEnabled();
 				InteractionHighlightRenderer.setDebugEnabled(enabled);
 				if (client.player != null) {
-					client.gui.setOverlayMessage(Component.translatable(enabled
+					ClientUi.showOverlayMessage(client, Component.translatable(enabled
 							? "message.hapsis.debug_outlines.enabled"
-							: "message.hapsis.debug_outlines.disabled"), false);
+							: "message.hapsis.debug_outlines.disabled"));
 				}
 			}
 			InteractionPicker.update(client);
